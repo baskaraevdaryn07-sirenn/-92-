@@ -1,0 +1,138 @@
+import java.util.ArrayList;
+import java.util.List;
+
+// Интерфейс Mediator
+interface Mediator {
+    void sendMessage(String message, User sender);
+    void changeMicrophoneStatus(User user, boolean status);
+}
+
+// Mediator класы
+class ConferenceMediator implements Mediator {
+
+    private List<User> users = new ArrayList<>();
+
+    // Қолданушы қосу
+    public void addUser(User user) {
+        users.add(user);
+    }
+
+    // Хабарлама жіберу
+    @Override
+    public void sendMessage(String message, User sender) {
+
+        for (User user : users) {
+
+            if (user != sender) {
+                user.receiveMessage(message, sender.getName());
+            }
+        }
+    }
+
+    // Микрофон күйін өзгерту
+    @Override
+    public void changeMicrophoneStatus(User user, boolean status) {
+
+        String state;
+
+        if (status) {
+            state = "включил";
+        } else {
+            state = "выключил";
+        }
+
+        for (User participant : users) {
+
+            if (participant != user) {
+
+                System.out.println(
+                        participant.getName()
+                                + " получил уведомление: "
+                                + user.getName()
+                                + " "
+                                + state
+                                + " микрофон"
+                );
+            }
+        }
+    }
+}
+
+// User класы
+class User {
+
+    private String name;
+    private Mediator mediator;
+
+    public User(String name, Mediator mediator) {
+        this.name = name;
+        this.mediator = mediator;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    // Хабарлама жіберу
+    public void send(String message) {
+
+        System.out.println(name + ": " + message);
+
+        mediator.sendMessage(message, this);
+    }
+
+    // Хабарлама қабылдау
+    public void receiveMessage(String message, String senderName) {
+
+        System.out.println(
+                name
+                        + " получил сообщение от "
+                        + senderName
+                        + ": "
+                        + message
+        );
+    }
+
+    // Микрофон қосу/өшіру
+    public void microphone(boolean status) {
+
+        String state;
+
+        if (status) {
+            state = "включил";
+        } else {
+            state = "выключил";
+        }
+
+        System.out.println(name + " " + state + " микрофон");
+
+        mediator.changeMicrophoneStatus(this, status);
+    }
+}
+
+// Main класс
+public class Main {
+
+    public static void main(String[] args) {
+
+        // Mediator жасау
+        ConferenceMediator conference = new ConferenceMediator();
+
+        // Қолданушылар жасау
+        User user1 = new User("Alice", conference);
+        User user2 = new User("Bob", conference);
+        User user3 = new User("Charlie", conference);
+
+        // Қолданушыларды қосу
+        conference.addUser(user1);
+        conference.addUser(user2);
+        conference.addUser(user3);
+
+        // Жүйенің жұмысы
+        user1.send("Привет всем!");
+
+        System.out.println();
+
+        user2.microphone(true);
+    }
+}
